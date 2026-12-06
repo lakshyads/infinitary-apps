@@ -27686,6 +27686,16 @@
                       "made",
                       "earlier"
                     ]
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "pdf",
+                      "video",
+                      "picture",
+                      "sound",
+                      "other"
+                    ]
                   }
                 },
                 "required": [
@@ -29237,6 +29247,16 @@
                         "made",
                         "earlier"
                       ]
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "pdf",
+                        "video",
+                        "picture",
+                        "sound",
+                        "other"
+                      ]
                     }
                   },
                   "required": [
@@ -30270,6 +30290,16 @@
                         "change",
                         "made",
                         "earlier"
+                      ]
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "pdf",
+                        "video",
+                        "picture",
+                        "sound",
+                        "other"
                       ]
                     }
                   },
@@ -33815,6 +33845,16 @@
                         "made",
                         "earlier"
                       ]
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "pdf",
+                        "video",
+                        "picture",
+                        "sound",
+                        "other"
+                      ]
                     }
                   },
                   "required": [
@@ -35457,6 +35497,16 @@
                     "change",
                     "made",
                     "earlier"
+                  ]
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "pdf",
+                    "video",
+                    "picture",
+                    "sound",
+                    "other"
                   ]
                 }
               },
@@ -71710,6 +71760,16 @@
                           "change",
                           "made",
                           "earlier"
+                        ]
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "pdf",
+                          "video",
+                          "picture",
+                          "sound",
+                          "other"
                         ]
                       }
                     },
@@ -119930,6 +119990,16 @@
                             "made",
                             "earlier"
                           ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "pdf",
+                            "video",
+                            "picture",
+                            "sound",
+                            "other"
+                          ]
                         }
                       },
                       "required": [
@@ -122882,6 +122952,16 @@
                           "minLength": 1,
                           "maxLength": 128
                         },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "pdf",
+                            "video",
+                            "picture",
+                            "sound",
+                            "other"
+                          ]
+                        },
                         "project": {
                           "type": "string",
                           "minLength": 1,
@@ -124141,6 +124221,16 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 128
+                            },
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "pdf",
+                                "video",
+                                "picture",
+                                "sound",
+                                "other"
+                              ]
                             },
                             "project": {
                               "type": "string",
@@ -138350,6 +138440,16 @@
                       "change",
                       "made",
                       "earlier"
+                    ]
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "pdf",
+                      "video",
+                      "picture",
+                      "sound",
+                      "other"
                     ]
                   }
                 },
