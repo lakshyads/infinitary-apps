@@ -424,7 +424,8 @@ describe("the reporting connection over OTLP/gRPC", () => {
     expect(standIn.received.map((call) => call.signal).sort()).toEqual(["metrics", "traces"]);
     for (const call of standIn.received)
       expect(call.authority).toBe(`collector.example.test:${port}`);
-    // A collector reached by name is still sent that name, and the stand-in hears it.
+    // The stand-in hears the name grpc.ssl_target_name_override sends, so the
+    // empty list for a collector reached by its address means none was sent.
     expect(new Set(standIn.serverNames)).toEqual(new Set(["collector.example.test"]));
     expect(ready.connection.refusal()).toBeUndefined();
   });

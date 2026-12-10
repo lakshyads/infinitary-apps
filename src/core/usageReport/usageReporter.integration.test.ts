@@ -309,6 +309,27 @@ describe("the usage report to a company's collector over OTLP/gRPC", () => {
     ]);
   });
 
+  it("sends a collector reached by its name that name as the TLS server name", async () => {
+    // The company setup's channel connects to the name itself, with no override,
+    // so grpc-js's own branch names the server; patches/@grpc__grpc-js@1.14.7.patch
+    // keeps that branch for names and skips it for addresses (grpc/grpc-node#3127).
+    const named = collectorTlsFixture(
+      scratchDir("infinitary-usage-report-localhost-tls-"),
+      "localhost",
+    );
+    const collector = await grpcCollectorStandIn({
+      tls: { cert: named.serverCert, key: named.serverKey },
+    });
+    grpcServers.push(collector);
+    const { report } = await grpcReporter({
+      OTEL_EXPORTER_OTLP_ENDPOINT: collector.origin.replace("127.0.0.1", "localhost"),
+      OTEL_EXPORTER_OTLP_CERTIFICATE: named.caPath,
+    });
+    await report();
+    expect(collector.received.map((call) => call.signal).sort()).toEqual(["logs", "metrics"]);
+    expect(new Set(collector.serverNames)).toEqual(new Set(["localhost"]));
+  });
+
   it("drops a batch sent without the client certificate, saying the connection was not secure", async () => {
     const collector = await grpcCollectorStandIn({
       tls: { cert: tls.serverCert, key: tls.serverKey, ca: tls.ca },
