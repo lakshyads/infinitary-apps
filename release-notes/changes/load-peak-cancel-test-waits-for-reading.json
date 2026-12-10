@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "load-peak-cancel-test-waits-for-reading",
+      "reason": "Internal: the heavy-run end line test cancels its run only after a process reading begun once the program runs has reached the load line, so it no longer races the reading cadence and fails when the cancel lands first; nothing a person sees changes."
+    }
+  ]
+}

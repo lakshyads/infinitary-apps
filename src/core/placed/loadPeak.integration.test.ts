@@ -71,13 +71,23 @@ async function setup(readings: boolean) {
   stops.push(() => line.dispose());
   line.observe(busy, null);
   let reading = readings;
+  // Each reading's number from the moment it begins, so a test can wait for one
+  // that began after a step of its own and has reached the line.
+  let begun = 0;
+  const waits: { after: number; done: () => void }[] = [];
   const read = async () => {
     while (reading) {
+      const number = ++begun;
       const rows = await readProcesses();
       if (reading) line.observe(busy, rows);
+      for (const wait of waits.filter((each) => each.after < number)) {
+        waits.splice(waits.indexOf(wait), 1);
+        wait.done();
+      }
       await new Promise((done) => setTimeout(done, 250));
     }
   };
+  const nextReading = () => new Promise<void>((done) => waits.push({ after: begun, done }));
   const loop = read();
   stops.push(() => {
     reading = false;
@@ -101,7 +111,7 @@ async function setup(readings: boolean) {
       .forTask("INF-10498")
       .groups()
       .map((group) => group.id);
-  return { dir, shell, journal, groups };
+  return { dir, shell, journal, groups, nextReading };
 }
 
 function run(
@@ -165,10 +175,15 @@ describe("a declared run's end line", () => {
     try {
       await expect.poll(program.output).toBe("ready\n");
       await expect.poll(() => f.groups()).toHaveLength(1);
+      // Only a reading begun once the program runs measures it. Cancelling before one
+      // reaches the line ends a run no reading measured, whose line rightly says
+      // "not measured" (the last case), so the cancel waits for that reading.
+      await f.nextReading();
       const [id] = f.groups();
       await exec(launcher, ["cancel", id ?? ""], { cwd: f.dir, env: hostEnv(f.shell.env) });
       expect(await program.ended).toBe(143);
       const release = f.journal().find((each) => each.event === "release");
+      expect(release?.readings).toBeGreaterThan(0);
       expect(program.errors()).toMatch(
         new RegExp(
           `^ended: signal TERM from outside the program ended this run after its program started\\npeak memory ${Math.ceil((release?.peakBytes ?? 0) / MIB)} MiB measured of 1024 MiB declared \\(summed resident memory of the run's processes, highest of ${release?.readings} readings?, one every 2 seconds\\)\\n$`,
