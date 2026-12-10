@@ -102,14 +102,44 @@ export type GrpcStandIn = {
   received: GrpcReceived[];
   /** Every call that arrived, taken or not, so a retry would show. */
   calls: number;
+  /**
+   * The TLS server name (SNI) each secure connection's handshake asked for,
+   * in arrival order; a handshake that names none adds nothing.
+   */
+  serverNames: string[];
   close(): Promise<void>;
 };
+
+/**
+ * `ServerCredentials.createSsl`'s own options, with an SNI callback that hears
+ * each name a handshake asks for and answers with the server's one
+ * certificate, as a collector with a single certificate does.
+ */
+class HearingServerNames extends ServerCredentials {
+  constructor(base: ServerCredentials, heard: (name: string) => void) {
+    super(
+      {
+        ...base._getConstructorOptions(),
+        SNICallback: (name, answer) => {
+          heard(name);
+          answer(null);
+        },
+      },
+      base._getSecureContextOptions() ?? undefined,
+    );
+  }
+
+  _equals(other: ServerCredentials): boolean {
+    return other === this;
+  }
+}
 
 /**
  * A company's OTLP/gRPC collector: grpc-js serving the three Export services,
  * decoding each request with `decodeOtlp`. `answer` gives each call's gRPC
  * status (0 takes it); `tls` serves over TLS, asking for a client certificate
- * the same authority signed when `ca` is given. `receiveLimit` is the
+ * the same authority signed when `ca` is given, and keeps the server name
+ * each handshake asks for (`serverNames`). `receiveLimit` is the
  * largest request it takes, as a collector's own setting is, refusing a
  * larger one with RESOURCE_EXHAUSTED before it counts as a call; `silent`
  * answers no call, as a collector that hangs.
@@ -130,6 +160,7 @@ export async function grpcCollectorStandIn(
     origin: "",
     received,
     calls: 0,
+    serverNames: [],
     close: () =>
       new Promise((resolve) => {
         if (options.silent) {
@@ -167,10 +198,18 @@ export async function grpcCollectorStandIn(
     );
   }
   const credentials = options.tls
-    ? ServerCredentials.createSsl(
-        options.tls.ca ? Buffer.from(options.tls.ca) : null,
-        [{ cert_chain: Buffer.from(options.tls.cert), private_key: Buffer.from(options.tls.key) }],
-        Boolean(options.tls.ca),
+    ? new HearingServerNames(
+        ServerCredentials.createSsl(
+          options.tls.ca ? Buffer.from(options.tls.ca) : null,
+          [
+            {
+              cert_chain: Buffer.from(options.tls.cert),
+              private_key: Buffer.from(options.tls.key),
+            },
+          ],
+          Boolean(options.tls.ca),
+        ),
+        (name) => standIn.serverNames.push(name),
       )
     : ServerCredentials.createInsecure();
   const port = await new Promise<number>((resolve, reject) =>

@@ -396,6 +396,10 @@ describe("the reporting connection over OTLP/gRPC", () => {
     await reportAndSend(untrusted);
     expect(standIn.calls).toBe(2);
     expect(untrusted.connection.refusal()).toBe("secure-connection");
+    // Unpatched, grpc-js names the address as the TLS server name, which RFC 6066
+    // forbids and Node.js 25 and later refuse before connecting, so no call
+    // leaves on those (grpc/grpc-node#3127; patches/@grpc__grpc-js@1.14.7.patch).
+    expect(standIn.serverNames).toEqual([]);
   });
 
   it("checks a named secure collector's certificate against its saved name while connecting to the checked address", async () => {
@@ -420,6 +424,8 @@ describe("the reporting connection over OTLP/gRPC", () => {
     expect(standIn.received.map((call) => call.signal).sort()).toEqual(["metrics", "traces"]);
     for (const call of standIn.received)
       expect(call.authority).toBe(`collector.example.test:${port}`);
+    // A collector reached by name is still sent that name, and the stand-in hears it.
+    expect(new Set(standIn.serverNames)).toEqual(new Set(["collector.example.test"]));
     expect(ready.connection.refusal()).toBeUndefined();
   });
 
