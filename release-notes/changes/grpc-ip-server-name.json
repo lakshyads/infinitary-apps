@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "grpc-ip-server-name",
+      "reason": "Patch grpc-js so a secure OTLP/gRPC channel to an IP address sends no TLS server name, which Node.js 25 and later refuse; the app's Electron runs Node.js 24, where such a channel already connected, so nothing a person sees changes. Its tests now pass on a developer's Node.js 26."
+    }
+  ]
+}
