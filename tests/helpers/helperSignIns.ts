@@ -647,13 +647,21 @@ export async function joined(
       .toBe(true);
     return steps(signInId).find((step) => step.kind === "ended");
   };
-  const prompt = async (signInId: string) => {
-    await expect.poll(() => steps(signInId).some((step) => step.kind === "prompt")).toBe(true);
-    const step = steps(signInId).findLast((entry) => entry.kind === "prompt");
-    if (step?.kind !== "prompt") throw new Error("no prompt");
-    return step.prompt;
-  };
   const group = () => signIns.view().find((device) => device.deviceId === deviceId);
+  // The prompt the sign-in waits on now, as the home holds it. The newest
+  // prompt step is not that: the home hears a flow's notice and its next
+  // prompt as separate messages (Codex's link, then its paste-back), so a
+  // read between them would hand back the prompt just answered.
+  const prompt = async (signInId: string) => {
+    const waiting = () => {
+      const flow = group()?.flows?.find((entry) => entry.signInId === signInId);
+      return flow?.phase === "running" ? flow.prompt : undefined;
+    };
+    await expect.poll(waiting).toBeDefined();
+    const asked = waiting();
+    if (!asked) throw new Error("no prompt");
+    return asked;
+  };
   return {
     homeDir,
     dataDir,

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "sign-in-tests-read-the-waiting-prompt",
+      "reason": "The sign-in tests for a computer that runs work answer the prompt the home holds as waiting, not the newest one it heard, so Codex's paste-back is never answered with the method prompt already answered; only how the project is checked changes."
+    }
+  ]
+}
