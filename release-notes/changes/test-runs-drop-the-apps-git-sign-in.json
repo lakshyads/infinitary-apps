@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "test-runs-drop-the-apps-git-sign-in",
+      "reason": "A test run started from a crewmate's shell no longer inherits the app's own git sign-in, so the forge sign-in tests read only the sign-in each test configures; only how the project is checked changes."
+    }
+  ]
+}

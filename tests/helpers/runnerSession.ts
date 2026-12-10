@@ -8,8 +8,13 @@
  * SDK's own entrypoint and version (FI3-741). Every crewmate's shell also
  * carries its commit name in `GIT_AUTHOR_*` and `GIT_COMMITTER_*`
  * (`src/core/workspace/commitName.ts`), which git ranks above the names a
- * test's own commits pass or save. A test that wants one names it in the
- * environment it builds.
+ * test's own commits pass or save, and the app's own git sign-in
+ * (`gitSignInEnv` in `src/core/hostEnv.ts`): its askpass, the folder of the
+ * person's real forge sign-ins, and the `-c` settings that empty the
+ * credential helpers of the hosts the app answers. `hostEnv()` keeps an
+ * inherited `GIT_CONFIG_PARAMETERS` beside the one a test configures, so a
+ * test reading its own git sign-in would read the runner's too. A test that
+ * wants one names it in the environment it builds.
  */
 const COMMIT_NAME_VARIABLES = new Set([
   "GIT_AUTHOR_NAME",
@@ -17,13 +22,20 @@ const COMMIT_NAME_VARIABLES = new Set([
   "GIT_COMMITTER_NAME",
   "GIT_COMMITTER_EMAIL",
 ]);
+const GIT_SIGN_IN_VARIABLES = new Set([
+  "GIT_ASKPASS",
+  "GIT_CONFIG_PARAMETERS",
+  "GIT_TERMINAL_PROMPT",
+  "INFINITARY_GIT_SIGNIN_DIR",
+]);
 
 function fromRunnerSession(name: string): boolean {
   return (
     name === "AI_AGENT" ||
     name.startsWith("CLAUDE") ||
     name.startsWith("ANTHROPIC_") ||
-    COMMIT_NAME_VARIABLES.has(name)
+    COMMIT_NAME_VARIABLES.has(name) ||
+    GIT_SIGN_IN_VARIABLES.has(name)
   );
 }
 
